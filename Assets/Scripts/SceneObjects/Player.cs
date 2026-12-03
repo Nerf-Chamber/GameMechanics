@@ -12,8 +12,9 @@ public class Player : Character, InputSystem_Actions.IPlayerActions
     private PlayerState playerState;
 
     private float direction = 0;
-
     private bool isPreparedForRun;
+
+    public static event Action OnInteractPressed;
 
     protected override void Awake()
     {
@@ -75,6 +76,10 @@ public class Player : Character, InputSystem_Actions.IPlayerActions
     public void OnJump(InputAction.CallbackContext context)
     {
         if (_jump.IsGrounded(transform.position)) { playerState = PlayerState.Jump; }
+    }
+    public void OnInteract(InputAction.CallbackContext context)
+    {
+        OnInteractPressed.Invoke();
     }
 
     // ----------------------------------------- HELPER METHODS
