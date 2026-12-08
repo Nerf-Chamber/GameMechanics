@@ -13,17 +13,20 @@ public class DialogTrigger : MonoBehaviour
         playerInRange = false;
         visualCue.SetActive(playerInRange);
 
-        Player.OnInteractPressed += lmao;
+        Player.OnInteractPressed += EnterDialogMode;
     }
-    private void OnDestroy() { Player.OnInteractPressed -= lmao; }
+    private void OnDestroy() { Player.OnInteractPressed -= EnterDialogMode; }
 
-    private void FixedUpdate() { visualCue.SetActive(playerInRange); }
+    private void FixedUpdate() { visualCue.SetActive(playerInRange && !DialogManager.GetInstance().dialogIsPlaying); }
 
     private void OnTriggerEnter2D(Collider2D collider) { if (collider.gameObject.layer == LayerMask.NameToLayer(playerMask.ToString())) playerInRange = true; }
     private void OnTriggerExit2D(Collider2D collider) { if (collider.gameObject.layer == LayerMask.NameToLayer(playerMask.ToString())) playerInRange = false; }
 
-    private void lmao()
+    private void EnterDialogMode()
     {
-        if (playerInRange) Debug.Log(inkJSON.text);
+        if (!playerInRange) return;
+
+        if (!DialogManager.GetInstance().dialogIsPlaying) { DialogManager.GetInstance().EnterDialogMode(inkJSON); }
+        else { DialogManager.GetInstance().ContinueDialog(); }
     }
 }
