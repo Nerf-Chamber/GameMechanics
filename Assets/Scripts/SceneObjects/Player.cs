@@ -9,78 +9,84 @@ public class Player : Character, InputSystem_Actions.IPlayerActions
     [SerializeField] private float walkSpeed;
     [SerializeField] private float runSpeed;
 
-    private PlayerState playerState;
+    private PlayerState playerState = PlayerState.Idle;
 
-    private float direction = 0;
-
+    private float direction;
     private bool isPreparedForRun;
+    private bool jumpRequested;
 
     protected override void Awake()
     {
         base.Awake();
-
         inputActions = new InputSystem_Actions();
         inputActions.Player.SetCallbacks(this);
     }
+
     private void OnEnable() => inputActions.Enable();
     private void OnDisable() => inputActions.Disable();
 
-    private void Start()
+    private void FixedUpdate()
     {
-        playerState = PlayerState.Idle;
+        bool isGrounded = _jump.IsGrounded(transform.position);
+
+        if (jumpRequested && isGrounded)
+        {
+            _jump.Jump();
+            isGrounded = false;
+        }
+        jumpRequested = false;
+
+        UpdateState(isGrounded);
+        ApplyMovement();
     }
 
-    private void FixedUpdate()
+    private void UpdateState(bool isGrounded)
+    {
+        if (!isGrounded)
+        {
+            playerState = PlayerState.InTheAir;
+            return;
+        }
+
+        if (direction == 0) playerState = PlayerState.Idle;
+        else playerState = isPreparedForRun ? PlayerState.Run : PlayerState.Walk;
+    }
+
+    private void ApplyMovement()
     {
         switch (playerState)
         {
-            case PlayerState.Idle:
-
-                break;
-
             case PlayerState.Walk:
-                HelperMove(walkSpeed);
+                _move.Move(direction, walkSpeed);
                 break;
 
             case PlayerState.Run:
-                HelperMove(runSpeed);
-                break;
-
-            case PlayerState.Jump:
-                _jump.Jump();
-                playerState = PlayerState.InTheAir;
+                _move.Move(direction, runSpeed);
                 break;
 
             case PlayerState.InTheAir:
-                if (_jump.IsGrounded(transform.position))
-                {
-                    if (direction == 0) { playerState = PlayerState.Idle; }
-                    else { playerState = isPreparedForRun ? PlayerState.Run : PlayerState.Walk;}
-                }
+                _move.Move(direction, isPreparedForRun ? runSpeed : walkSpeed);
+                break;
+
+            case PlayerState.Idle:
                 break;
         }
     }
 
-
     // ----------------------------------------- INTERFACE IMPLEMENTATION
     public void OnMove(InputAction.CallbackContext context)
     {
-        direction = (float)Math.Round(context.ReadValue<Vector2>().x);
-        playerState = isPreparedForRun ? PlayerState.Run : PlayerState.Walk;
-    }
-    public void OnPrepareRun(InputAction.CallbackContext context)
-    {
-        isPreparedForRun = context.canceled ? false : true;
-    }
-    public void OnJump(InputAction.CallbackContext context)
-    {
-        if (_jump.IsGrounded(transform.position)) { playerState = PlayerState.Jump; }
+        direction = Mathf.Round(context.ReadValue<Vector2>().x);
     }
 
-    // ----------------------------------------- HELPER METHODS
-    public void HelperMove(float speed)
+    public void OnPrepareRun(InputAction.CallbackContext context)
     {
-        _move.Move(direction, speed);
-        playerState = isPreparedForRun ? PlayerState.Run : PlayerState.Walk;
+        if (context.performed) isPreparedForRun = true;
+        else if (context.canceled) isPreparedForRun = false;
+    }
+
+    public void OnJump(InputAction.CallbackContext context)
+    {
+        if (context.performed) jumpRequested = true;
     }
 }
