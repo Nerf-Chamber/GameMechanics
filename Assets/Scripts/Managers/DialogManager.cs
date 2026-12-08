@@ -46,6 +46,8 @@ public class DialogManager : MonoBehaviour
     public void EnterDialogMode(TextAsset inkJSON)
     {
         currentStory = new Story(inkJSON.text);
+        BindExternalFunctions();
+
         dialogIsPlaying = true;
         dialogPanel.SetActive(dialogIsPlaying);
 
@@ -141,5 +143,10 @@ public class DialogManager : MonoBehaviour
     {
         isTyping = false;
         DisplayChoices();
+    }
+    private void BindExternalFunctions()
+    {
+        currentStory.BindExternalFunction("set_flag", (string flag) => GameState.Instance.SetFlag(flag));
+        currentStory.BindExternalFunction("has_flag", (string flag) => GameState.Instance.HasFlag(flag));
     }
 }
