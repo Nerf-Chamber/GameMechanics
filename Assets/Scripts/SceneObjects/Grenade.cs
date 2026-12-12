@@ -1,35 +1,71 @@
+using System.Collections;
 using UnityEngine;
 
 public class Grenade : MonoBehaviour
 {
-    [SerializeField] private GameObject explosionPrefab;
+    [SerializeField] private ParticleSystem explosionEffect;
     [SerializeField] private LayerMask interactLayer;
     [SerializeField] private float radius;
     [SerializeField] private float explosionTime;
     [SerializeField] private int explosionForce;
 
+    private SpriteRenderer spriteRenderer;
+    private Rigidbody2D rb;
     private float explosionTimer;
+    private bool exploded;
+
+    private void Awake()
+    {
+        spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
+        rb = gameObject.GetComponent<Rigidbody2D>();
+    }
+
+    private void OnEnable()
+    {
+        explosionTimer = 0f;
+        exploded = false;
+
+        spriteRenderer.enabled = true;
+        rb.simulated = true;
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+
+        explosionEffect.Clear();
+    }
 
     private void FixedUpdate()
     {
+        if (exploded) return;
+
         explosionTimer += Time.fixedDeltaTime;
+        if (explosionTimer >= explosionTime) Explode();
+    }
 
-        if (explosionTimer >= explosionTime)
+    private void Explode()
+    {
+        exploded = true;
+
+        Collider2D[] collisions = Physics2D.OverlapCircleAll(transform.position, radius, interactLayer);
+        foreach (Collider2D collider in collisions)
         {
-            Collider2D[] collisions = Physics2D.OverlapCircleAll(transform.position, radius, interactLayer); 
-            foreach(Collider2D collider in collisions)
+            if (collider.TryGetComponent<Rigidbody2D>(out Rigidbody2D targetRb))
             {
-                if (collider.TryGetComponent<Rigidbody2D>(out Rigidbody2D rb))
-                {
-                    Vector2 direction = rb.transform.position - transform.position;
-                    rb.AddForce(direction.normalized * explosionForce);
-                }
+                Vector2 direction = targetRb.transform.position - transform.position;
+                targetRb.AddForce(direction.normalized * explosionForce);
             }
-
-            //explosion effect
-            Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-            Destroy(gameObject);
         }
+
+        spriteRenderer.enabled = false;
+        rb.simulated = false;
+
+        explosionEffect.Play();
+        StartCoroutine(DisableWhenExplosionEnds());
+    }
+
+    private IEnumerator DisableWhenExplosionEnds ()
+    {
+        yield return new WaitWhile(() => explosionEffect.IsAlive());
+        gameObject.SetActive(false); //pròximament adaptació pool
     }
 
     private void OnDrawGizmos()
