@@ -14,11 +14,14 @@ public class Grenade : MonoBehaviour
     private float explosionTimer;
     private bool exploded;
 
+    private Pool<Grenade> pool;
+
     private void Awake()
     {
         spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
         rb = gameObject.GetComponent<Rigidbody2D>();
     }
+    public void SetPool(Pool<Grenade> pool) { this.pool = pool; }
 
     private void OnEnable()
     {
@@ -65,7 +68,7 @@ public class Grenade : MonoBehaviour
     private IEnumerator DisableWhenExplosionEnds ()
     {
         yield return new WaitWhile(() => explosionEffect.IsAlive());
-        gameObject.SetActive(false); //pròximament adaptació pool
+        if (pool != null) { pool.Push(this); }
     }
 
     private void OnDrawGizmos()
