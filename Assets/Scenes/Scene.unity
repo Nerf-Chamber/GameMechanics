@@ -1115,18 +1115,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6af68aa05a9951d4abf74ab4e00f3c7a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Movement
-  leftLeg: {fileID: 1734061590}
-  rightLeg: {fileID: 94049266}
-  playerTransform: {fileID: 1212029337}
   ragdollRb: {fileID: 1212029339}
+  leftLegRb: {fileID: 1734061593}
+  rightLegRb: {fileID: 94049267}
+  playerTransform: {fileID: 1212029337}
   anim: {fileID: 717047443}
   groundMask:
     serializedVersion: 2
     m_Bits: 8
-  speed: 1
+  raycastDistance: 2.75
+  speed: 20
   stepWait: 0.5
   jumpForce: 3000
-  raycastDistance: 2.5
 --- !u!1 &964893669
 GameObject:
   m_ObjectHideFlags: 0
@@ -2129,8 +2129,8 @@ HingeJoint2D:
     m_MaximumMotorForce: 10000
   m_UseLimits: 1
   m_AngleLimits:
-    m_LowerAngle: -20
-    m_UpperAngle: 200
+    m_LowerAngle: -200
+    m_UpperAngle: 20
 --- !u!114 &1734061596
 MonoBehaviour:
   m_ObjectHideFlags: 0

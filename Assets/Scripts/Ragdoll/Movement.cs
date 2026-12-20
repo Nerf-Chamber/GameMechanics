@@ -1,37 +1,48 @@
 using System.Collections;
+using System.Drawing;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+public enum PlayerState
+{
+    Walking,
+    Jumping,
+    Idle,
+}
+
 public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
 {
-    private InputSystem_Actions inputActions;
+    private const float ForceMultiplier = 1000f;
 
-    [SerializeField] private GameObject leftLeg;
-    [SerializeField] private GameObject rightLeg;
-    [SerializeField] private Transform playerTransform;
+    [Header("References")]
     [SerializeField] private Rigidbody2D ragdollRb;
+    [SerializeField] private Rigidbody2D leftLegRb;
+    [SerializeField] private Rigidbody2D rightLegRb;
+    [SerializeField] private Transform playerTransform;
     [SerializeField] private Animator anim;
 
+    [Header("Ground Check")]
     [SerializeField] private LayerMask groundMask;
+    [SerializeField] private float raycastDistance;
 
+    [Header("Movement")]
     [SerializeField] private float speed;
     [SerializeField] private float stepWait;
     [SerializeField] private float jumpForce;
-    [SerializeField] private float raycastDistance;
 
-    private Rigidbody2D leftLegRb;
-    private Rigidbody2D rightLegRb;
+    private InputSystem_Actions inputActions;
+    private WaitForSeconds stepDelay;
+    private Coroutine stepRoutine;
+
     private float moveDirection;
+    private string currentAnimation;
 
     private void Awake()
     {
         inputActions = new InputSystem_Actions();
         inputActions.Player.SetCallbacks(this);
 
-        leftLegRb = leftLeg.GetComponent<Rigidbody2D>();
-        rightLegRb = rightLeg.GetComponent<Rigidbody2D>();
-
-        moveDirection = 0f;
+        stepDelay = new WaitForSeconds(stepWait);
     }
 
     private void OnEnable() => inputActions.Enable();
@@ -39,71 +50,58 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
 
     private void FixedUpdate()
     {
-        switch (ManagePlayerState())
-        {
-            case PlayerState.Walking:
-                if (moveDirection > 0)
-                {
-                    anim.Play("WalkRight");
-                    StartCoroutine(MoveRight(stepWait));
-                }
-                else if (moveDirection < 0)
-                {
-                    anim.Play("WalkLeft");
-                    StartCoroutine(MoveLeft(stepWait));
-                }
-                break;
+        PlayerState state = GetPlayerState();
+        UpdateAnimation(state);
 
-            case PlayerState.Jumping:
-                anim.Play("Jump");
-                break;
-
-            case PlayerState.Idle:
-                anim.Play("Idle");
-                break;
-        }
-    }
-
-    private IEnumerator MoveRight(float seconds)
-    {
-        leftLegRb.AddForce(Vector2.right * (speed * 1000) * Time.fixedDeltaTime);
-        yield return new WaitForSeconds(seconds);
-        rightLegRb.AddForce(Vector2.right * (speed * 1000) * Time.fixedDeltaTime);
-    }
-    private IEnumerator MoveLeft(float seconds)
-    {
-        rightLegRb.AddForce(Vector2.left * (speed * 1000) * Time.fixedDeltaTime);
-        yield return new WaitForSeconds(seconds);
-        leftLegRb.AddForce(Vector2.left * (speed * 1000) * Time.fixedDeltaTime);
+        if (state == PlayerState.Walking && stepRoutine == null)
+            stepRoutine = StartCoroutine(StepRoutine(moveDirection));
     }
 
     // ---------------- INTERFACE IMPLEMENTATION ----------------
-    public void OnMove(InputAction.CallbackContext context)
-    {
-        if (context.performed) moveDirection = context.ReadValue<Vector2>().x;
-        else moveDirection = 0;
-    }
+    public void OnMove(InputAction.CallbackContext context) { moveDirection = context.performed ? context.ReadValue<Vector2>().x : 0f; }
     public void OnJump(InputAction.CallbackContext context)
     {
         if (context.performed && IsGrounded())
             ragdollRb.AddForce(Vector2.up * jumpForce);
     }
 
-    // ---------------- MANAGE METHODS ----------------
-    private PlayerState ManagePlayerState()
+    // ---------------- MOVEMENT ----------------
+    private IEnumerator StepRoutine(float direction)
+    {
+        // Moving right: left leg first, then right. Moving left: the opposite.
+        Rigidbody2D firstLeg = direction > 0 ? leftLegRb : rightLegRb;
+        Rigidbody2D secondLeg = direction > 0 ? rightLegRb : leftLegRb;
+
+        ApplyStepForce(firstLeg, direction);
+        yield return stepDelay;
+        ApplyStepForce(secondLeg, direction);
+
+        stepRoutine = null;
+    }
+    private void ApplyStepForce(Rigidbody2D leg, float direction) { leg.AddForce(Vector2.right * (direction * speed * ForceMultiplier * Time.fixedDeltaTime)); }
+
+    // ---------------- STATE ----------------
+    private PlayerState GetPlayerState()
     {
         if (!IsGrounded()) return PlayerState.Jumping;
-        else if (moveDirection != 0) return PlayerState.Walking;
-        else return PlayerState.Idle;
+        if (moveDirection != 0f) return PlayerState.Walking;
+        return PlayerState.Idle;
+    }
+    private void UpdateAnimation(PlayerState state)
+    {
+        string animation = state switch
+        {
+            PlayerState.Jumping => "Jump",
+            PlayerState.Walking => moveDirection > 0 ? "WalkRight" : "WalkLeft",
+            _ => "Idle"
+        };
+
+        if (animation == currentAnimation) return;
+
+        currentAnimation = animation;
+        anim.Play(currentAnimation);
     }
 
     // ---------------- HELPER METHODS ----------------
     private bool IsGrounded() { return Physics2D.Raycast(playerTransform.position, Vector2.down, raycastDistance, groundMask); }
-}
-
-public enum PlayerState
-{
-    Walking,
-    Jumping,
-    Idle,
 }
