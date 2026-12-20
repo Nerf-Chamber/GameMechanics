@@ -1,6 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
@@ -9,9 +8,16 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
 
     [SerializeField] private GameObject leftLeg;
     [SerializeField] private GameObject rightLeg;
+    [SerializeField] private Transform playerTransform;
+    [SerializeField] private Rigidbody2D ragdollRb;
     [SerializeField] private Animator anim;
-    [SerializeField] private float speed = 1.5f;
-    [SerializeField] private float stepWait = 0.5f;
+
+    [SerializeField] private LayerMask groundMask;
+
+    [SerializeField] private float speed;
+    [SerializeField] private float stepWait;
+    [SerializeField] private float jumpForce;
+    [SerializeField] private float raycastDistance;
 
     private Rigidbody2D leftLegRb;
     private Rigidbody2D rightLegRb;
@@ -33,19 +39,29 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
 
     private void FixedUpdate()
     {
-        if (moveDirection > 0) 
+        switch (ManagePlayerState())
         {
-            Debug.Log("RIGHT");
-            anim.Play("WalkRight");
-            StartCoroutine(MoveRight(stepWait));
+            case PlayerState.Walking:
+                if (moveDirection > 0)
+                {
+                    anim.Play("WalkRight");
+                    StartCoroutine(MoveRight(stepWait));
+                }
+                else if (moveDirection < 0)
+                {
+                    anim.Play("WalkLeft");
+                    StartCoroutine(MoveLeft(stepWait));
+                }
+                break;
+
+            case PlayerState.Jumping:
+                anim.Play("Jump");
+                break;
+
+            case PlayerState.Idle:
+                anim.Play("Idle");
+                break;
         }
-        else if (moveDirection < 0) 
-        {
-            Debug.Log("LEFT");
-            anim.Play("WalkLeft");
-            StartCoroutine(MoveLeft(stepWait));
-        }
-        else { Debug.Log("IDLE"); anim.Play("Idle"); }
     }
 
     private IEnumerator MoveRight(float seconds)
@@ -67,4 +83,27 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
         if (context.performed) moveDirection = context.ReadValue<Vector2>().x;
         else moveDirection = 0;
     }
+    public void OnJump(InputAction.CallbackContext context)
+    {
+        if (context.performed && IsGrounded())
+            ragdollRb.AddForce(Vector2.up * jumpForce);
+    }
+
+    // ---------------- MANAGE METHODS ----------------
+    private PlayerState ManagePlayerState()
+    {
+        if (!IsGrounded()) return PlayerState.Jumping;
+        else if (moveDirection != 0) return PlayerState.Walking;
+        else return PlayerState.Idle;
+    }
+
+    // ---------------- HELPER METHODS ----------------
+    private bool IsGrounded() { return Physics2D.Raycast(playerTransform.position, Vector2.down, raycastDistance, groundMask); }
+}
+
+public enum PlayerState
+{
+    Walking,
+    Jumping,
+    Idle,
 }
