@@ -24,6 +24,7 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
 
     [Header("Arms Movement")]
     [SerializeField] private Dictionary<Transform, Balance> armsDictionary;
+    [SerializeField] private int armsForce;
 
     [Header("Ground Check")]
     [SerializeField] private LayerMask groundMask;
@@ -37,6 +38,9 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     private InputSystem_Actions inputActions;
     private WaitForSeconds stepDelay;
     private Coroutine stepRoutine;
+
+    private Vector2 aimingPoint;
+    private bool isAiming;
 
     private float moveDirection;
     private string currentAnimation;
@@ -60,6 +64,13 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
         if (state == PlayerState.Walking && stepRoutine == null)
             stepRoutine = StartCoroutine(StepRoutine(moveDirection));
     }
+    private void LateUpdate()
+    {
+        if (!isAiming) return;
+
+        SetArmsForce(armsForce);
+        SetArmsTargetRotation(aimingPoint);
+    }
 
     // ---------------- INTERFACE IMPLEMENTATION ----------------
     public void OnMove(InputAction.CallbackContext context) { moveDirection = context.performed ? context.ReadValue<Vector2>().x : 0f; }
@@ -72,15 +83,13 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     {
         if (context.performed)
         {
-            Vector2 clickPoint = Camera.main.ScreenToWorldPoint(context.ReadValue<Vector2>());
-
-            //ToggleArmBalance(false);
-            SetArmsForce(30);
-            SetArmsTargetRotation(clickPoint);
+            isAiming = true;
+            aimingPoint = Camera.main.ScreenToWorldPoint(context.ReadValue<Vector2>());
         }
-        else
+        else 
         {
-            SetArmsForce(0);
+            isAiming = false;
+            SetArmsForce(0); 
         }
     }
 

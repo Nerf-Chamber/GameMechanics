@@ -1144,6 +1144,7 @@ MonoBehaviour:
     value: {fileID: 2061631693}
   - key: {fileID: 137905369}
     value: {fileID: 137905375}
+  armsForce: 20
   groundMask:
     serializedVersion: 2
     m_Bits: 8
