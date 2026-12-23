@@ -341,6 +341,7 @@ GameObject:
   - component: {fileID: 137905372}
   - component: {fileID: 137905371}
   - component: {fileID: 137905374}
+  - component: {fileID: 137905375}
   m_Layer: 0
   m_Name: Hand_Right
   m_TagString: Untagged
@@ -518,10 +519,24 @@ HingeJoint2D:
   m_Motor:
     m_MotorSpeed: 0
     m_MaximumMotorForce: 10000
-  m_UseLimits: 1
+  m_UseLimits: 0
   m_AngleLimits:
-    m_LowerAngle: 180
-    m_UpperAngle: 0
+    m_LowerAngle: 0
+    m_UpperAngle: 180
+--- !u!114 &137905375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 137905368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f1651e67007fe045a942a94d98da42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Balance
+  targetRotation: 0
+  force: 0
 --- !u!1 &340652478
 GameObject:
   m_ObjectHideFlags: 0
@@ -1092,7 +1107,7 @@ Animator:
   m_Enabled: 1
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 9100000, guid: 9af5799548bbb6b44bcb718538592c07, type: 2}
-  m_CullingMode: 0
+  m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
   m_LinearVelocityBlending: 0
@@ -1120,6 +1135,15 @@ MonoBehaviour:
   rightLegRb: {fileID: 94049267}
   playerTransform: {fileID: 1212029337}
   anim: {fileID: 717047443}
+  armsDictionary:
+  - key: {fileID: 1372318063}
+    value: {fileID: 1372318068}
+  - key: {fileID: 2001449143}
+    value: {fileID: 2001449148}
+  - key: {fileID: 2061631688}
+    value: {fileID: 2061631693}
+  - key: {fileID: 137905369}
+    value: {fileID: 137905375}
   groundMask:
     serializedVersion: 2
     m_Bits: 8
@@ -1756,13 +1780,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1372318062}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
   m_LocalPosition: {x: -0.475, y: 0.6, z: 0}
   m_LocalScale: {x: 0.13, y: 0.7, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 717047441}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
 --- !u!212 &1372318064
 SpriteRenderer:
   serializedVersion: 3
@@ -1911,17 +1935,17 @@ HingeJoint2D:
   m_BreakTorque: Infinity
   m_BreakAction: 3
   m_AutoConfigureConnectedAnchor: 0
-  m_Anchor: {x: 0, y: -0.6}
+  m_Anchor: {x: 0, y: 0.6}
   m_ConnectedAnchor: {x: -0.3666661, y: 0.26666668}
   m_UseConnectedAnchor: 1
   m_UseMotor: 0
   m_Motor:
     m_MotorSpeed: 0
     m_MaximumMotorForce: 10000
-  m_UseLimits: 1
+  m_UseLimits: 0
   m_AngleLimits:
-    m_LowerAngle: -180
-    m_UpperAngle: 0
+    m_LowerAngle: 0
+    m_UpperAngle: 180
 --- !u!114 &1372318068
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2203,7 +2227,7 @@ HingeJoint2D:
   m_Motor:
     m_MotorSpeed: 0
     m_MaximumMotorForce: 10000
-  m_UseLimits: 1
+  m_UseLimits: 0
   m_AngleLimits:
     m_LowerAngle: 0
     m_UpperAngle: 180
@@ -2367,6 +2391,7 @@ GameObject:
   - component: {fileID: 2061631690}
   - component: {fileID: 2061631691}
   - component: {fileID: 2061631692}
+  - component: {fileID: 2061631693}
   m_Layer: 0
   m_Name: Hand_Left
   m_TagString: Untagged
@@ -2382,13 +2407,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2061631687}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
+  m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
   m_LocalPosition: {x: -1.125, y: 0.6, z: 0}
   m_LocalScale: {x: 0.13, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 717047441}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -90}
 --- !u!212 &2061631689
 SpriteRenderer:
   serializedVersion: 3
@@ -2537,17 +2562,31 @@ HingeJoint2D:
   m_BreakTorque: Infinity
   m_BreakAction: 3
   m_AutoConfigureConnectedAnchor: 0
-  m_Anchor: {x: 0, y: -0.6}
-  m_ConnectedAnchor: {x: 0.000000117684465, y: 0.49999982}
+  m_Anchor: {x: 0, y: 0.6}
+  m_ConnectedAnchor: {x: 0.000000117684465, y: -0.4999998}
   m_UseConnectedAnchor: 1
   m_UseMotor: 0
   m_Motor:
     m_MotorSpeed: 0
     m_MaximumMotorForce: 10000
-  m_UseLimits: 1
+  m_UseLimits: 0
   m_AngleLimits:
     m_LowerAngle: -180
     m_UpperAngle: 0
+--- !u!114 &2061631693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2061631687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0f1651e67007fe045a942a94d98da42e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Balance
+  targetRotation: 0
+  force: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

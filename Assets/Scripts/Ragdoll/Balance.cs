@@ -2,8 +2,8 @@ using UnityEngine;
 
 public class Balance : MonoBehaviour
 {
-    [SerializeField] private float targetRotation;
-    [SerializeField] private float force;
+    public float targetRotation;
+    public float force;
 
     private Rigidbody2D rb;
 

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Drawing;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,6 +21,9 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     [SerializeField] private Rigidbody2D rightLegRb;
     [SerializeField] private Transform playerTransform;
     [SerializeField] private Animator anim;
+
+    [Header("Arms Movement")]
+    [SerializeField] private Dictionary<Transform, Balance> armsDictionary;
 
     [Header("Ground Check")]
     [SerializeField] private LayerMask groundMask;
@@ -64,6 +68,21 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
         if (context.performed && IsGrounded())
             ragdollRb.AddForce(Vector2.up * jumpForce);
     }
+    public void OnActivateArms(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            Vector2 clickPoint = Camera.main.ScreenToWorldPoint(context.ReadValue<Vector2>());
+
+            //ToggleArmBalance(false);
+            SetArmsForce(30);
+            SetArmsTargetRotation(clickPoint);
+        }
+        else
+        {
+            SetArmsForce(0);
+        }
+    }
 
     // ---------------- MOVEMENT ----------------
     private IEnumerator StepRoutine(float direction)
@@ -104,4 +123,21 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
 
     // ---------------- HELPER METHODS ----------------
     private bool IsGrounded() { return Physics2D.Raycast(playerTransform.position, Vector2.down, raycastDistance, groundMask); }
+    private float calculateArmRotation(Vector2 clickPoint, Transform transform)
+    {
+        Vector2 direction = (clickPoint - (Vector2)transform.position).normalized;
+
+        float radians = Mathf.Atan2(direction.y, direction.x);
+        return radians * (180f / Mathf.PI) + 90; //degrees
+    }
+    private void SetArmsTargetRotation(Vector2 clickPoint)
+    {
+        foreach (var component in armsDictionary)
+            component.Value.targetRotation = calculateArmRotation(clickPoint, component.Key);
+    }
+    private void SetArmsForce(int force)
+    {
+        foreach (var component in armsDictionary)
+            component.Value.force = force;
+    }
 }
