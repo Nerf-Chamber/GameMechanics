@@ -35,6 +35,14 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     [SerializeField] private float stepWait;
     [SerializeField] private float jumpForce;
 
+    [Header("Grenades")]
+    [SerializeField] private Grenade grenadePrefab;
+    [SerializeField] private GameObject originForGrenades;
+    [SerializeField] private Rigidbody2D originHandRB;
+
+    private Pool<Grenade> pool;
+    private Grenade heldGrenade;
+
     private InputSystem_Actions inputActions;
     private WaitForSeconds stepDelay;
     private Coroutine stepRoutine;
@@ -51,6 +59,7 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
         inputActions.Player.SetCallbacks(this);
 
         stepDelay = new WaitForSeconds(stepWait);
+        pool = new Pool<Grenade>(grenadePrefab, null);
     }
 
     private void OnEnable() => inputActions.Enable();
@@ -90,6 +99,40 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
         {
             isAiming = false;
             SetArmsForce(0); 
+        }
+    }
+    public void OnSpawnGrenade(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+        {
+            if (heldGrenade != null) return;
+
+            Transform hand = originForGrenades.transform;
+
+            heldGrenade = pool.Get(hand.position, hand.rotation);
+            heldGrenade.SetPool(pool);
+
+            // Temporarily unable grenade phyisics
+            Rigidbody2D rb = heldGrenade.GetComponent<Rigidbody2D>();
+            rb.simulated = false;
+
+            heldGrenade.transform.SetParent(hand);
+            heldGrenade.transform.localPosition = Vector3.zero;
+        }
+        else if (context.canceled)
+        {
+            if (heldGrenade == null) return;
+
+            heldGrenade.transform.SetParent(null);
+
+            Rigidbody2D rb = heldGrenade.GetComponent<Rigidbody2D>();
+            rb.simulated = true;
+
+            // Take velocity of hand for the grenade throw
+            rb.linearVelocity = originHandRB.GetPointVelocity(heldGrenade.transform.position);
+            rb.angularVelocity = originHandRB.angularVelocity;
+
+            heldGrenade = null;
         }
     }
 

@@ -361,7 +361,8 @@ Transform:
   m_LocalPosition: {x: 1.125, y: 0.6, z: 0}
   m_LocalScale: {x: 0.13, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1493137000}
   m_Father: {fileID: 717047441}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
 --- !u!61 &137905371
@@ -1152,6 +1153,9 @@ MonoBehaviour:
   speed: 20
   stepWait: 0.5
   jumpForce: 3000
+  grenadePrefab: {fileID: 6712777139164567272, guid: 9204bae776fadb048858d54406055180, type: 3}
+  originForGrenades: {fileID: 1493136999}
+  originHandRB: {fileID: 137905372}
 --- !u!1 &964893669
 GameObject:
   m_ObjectHideFlags: 0
@@ -1961,6 +1965,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Balance
   targetRotation: 0
   force: 0
+--- !u!1 &1493136999
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1493137000}
+  m_Layer: 0
+  m_Name: GrenadeOrigin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1493137000
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1493136999}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 137905369}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1734061590
 GameObject:
   m_ObjectHideFlags: 0

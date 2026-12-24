@@ -17,16 +17,6 @@
                     "priority": 0
                 },
                 {
-                    "name": "Jump",
-                    "type": "Button",
-                    "id": "ac81b466-6502-4867-ad48-bbe702a91e39",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
                     "name": "ActivateArms",
                     "type": "Value",
                     "id": "529e3914-9cf9-403c-87e4-28421de6ff4d",
@@ -34,6 +24,26 @@
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
+                    "name": "SpawnGrenade",
+                    "type": "Button",
+                    "id": "200f2e0b-b3af-4213-8085-b95b58f131f4",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Jump",
+                    "type": "Button",
+                    "id": "ac81b466-6502-4867-ad48-bbe702a91e39",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
                     "priority": 0
                 }
             ],
@@ -180,6 +190,17 @@
                     "action": "ActivateArms",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "d6f99eec-da47-4dcd-9c25-84c9b9c88f37",
+                    "path": "<Mouse>/leftButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "SpawnGrenade",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },
