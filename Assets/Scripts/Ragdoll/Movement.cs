@@ -8,7 +8,8 @@ public enum PlayerState
 {
     Walking,
     Jumping,
-    Idle,
+    Grabbing,
+    Idle
 }
 
 public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
@@ -35,12 +36,19 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     [SerializeField] private float stepWait;
     [SerializeField] private float jumpForce;
 
+    [Header("Grab")]
+    [SerializeField] private Rigidbody2D[] hands;
+    [SerializeField] private TargetJoint2D[] grabJoints;
+    [SerializeField] private LayerMask grabMask;
+    [SerializeField] private float grabRadius = 0.15f;
+
     private InputSystem_Actions inputActions;
     private WaitForSeconds stepDelay;
     private Coroutine stepRoutine;
 
     private Vector2 aimingPoint;
     private bool isAiming;
+    private bool isGrabbing;
 
     private float moveDirection;
     private string currentAnimation;
@@ -60,6 +68,7 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     {
         PlayerState state = GetPlayerState();
         UpdateAnimation(state);
+        UpdateGrab();
 
         if (state == PlayerState.Walking && stepRoutine == null)
             stepRoutine = StartCoroutine(StepRoutine(moveDirection));
@@ -92,6 +101,15 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
             SetArmsForce(0); 
         }
     }
+    public void OnGrab(InputAction.CallbackContext context)
+    {
+        if (context.performed) isGrabbing = true;
+        else if (context.canceled)
+        {
+            isGrabbing = false;
+            ReleaseHands();
+        }
+    }
 
     // ---------------- MOVEMENT ----------------
     private IEnumerator StepRoutine(float direction)
@@ -111,6 +129,11 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     // ---------------- STATE ----------------
     private PlayerState GetPlayerState()
     {
+        if (isGrabbing)
+        {
+            foreach(TargetJoint2D joint in grabJoints) 
+                if (joint.enabled) return PlayerState.Grabbing;
+        }
         if (!IsGrounded()) return PlayerState.Jumping;
         if (moveDirection != 0f) return PlayerState.Walking;
         return PlayerState.Idle;
@@ -121,6 +144,7 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
         {
             PlayerState.Jumping => "Jump",
             PlayerState.Walking => moveDirection > 0 ? "WalkRight" : "WalkLeft",
+            PlayerState.Grabbing => "Empty",
             _ => "Idle"
         };
 
@@ -128,6 +152,27 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
 
         currentAnimation = animation;
         anim.Play(currentAnimation);
+    }
+    private void UpdateGrab()
+    {
+        if (!isGrabbing) return;
+
+        foreach (TargetJoint2D joint in grabJoints)
+        {
+            if (joint.enabled) continue;
+
+            Vector2 handTip = joint.transform.TransformPoint(joint.anchor);
+            Collider2D zone = Physics2D.OverlapCircle(handTip, grabRadius, grabMask);
+            if (zone == null) continue;
+
+            joint.target = zone.ClosestPoint(handTip);
+            joint.enabled = true;
+        }
+    }
+    private void ReleaseHands()
+    {
+        foreach (TargetJoint2D joint in grabJoints)
+            joint.enabled = false;
     }
 
     // ---------------- HELPER METHODS ----------------
