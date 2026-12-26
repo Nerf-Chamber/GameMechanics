@@ -2352,7 +2352,7 @@ GameObject:
   - component: {fileID: 1769675716}
   - component: {fileID: 1769675719}
   - component: {fileID: 1769675718}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: TestObstacle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
