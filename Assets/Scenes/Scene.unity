@@ -1183,6 +1183,9 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 64
   grabRadius: 0.15
+  climbUpImpulse: 75
+  climbForwardImpulse: 50
+  climbDelay: 0.25
 --- !u!1 &964893669
 GameObject:
   m_ObjectHideFlags: 0

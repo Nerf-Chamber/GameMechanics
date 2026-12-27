@@ -42,6 +42,11 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     [SerializeField] private LayerMask grabMask;
     [SerializeField] private float grabRadius = 0.15f;
 
+    [Header("Climbing Impulse")]
+    [SerializeField] private float climbUpImpulse;
+    [SerializeField] private float climbForwardImpulse;
+    [SerializeField] private float climbDelay;
+
     private InputSystem_Actions inputActions;
     private WaitForSeconds stepDelay;
     private Coroutine stepRoutine;
@@ -85,8 +90,31 @@ public class Movement : MonoBehaviour, InputSystem_Actions.IPlayerActions
     public void OnMove(InputAction.CallbackContext context) { moveDirection = context.performed ? context.ReadValue<Vector2>().x : 0f; }
     public void OnJump(InputAction.CallbackContext context)
     {
-        if (context.performed && IsGrounded())
-            ragdollRb.AddForce(Vector2.up * jumpForce);
+        if (!context.performed) return;
+
+        foreach (TargetJoint2D joint in grabJoints)
+        {
+            if (joint.enabled)
+            {
+                StartCoroutine(Climb(joint.target));
+                return;
+            }
+        }
+
+        if (IsGrounded()) ragdollRb.AddForce(Vector2.up * jumpForce);
+    }
+
+    private IEnumerator Climb(Vector2 grabPoint)
+    {
+        float direction = Mathf.Sign(grabPoint.x - leftLegRb.position.x);
+
+        isGrabbing = false;
+        ReleaseHands();
+        ragdollRb.AddForce(Vector2.up * climbUpImpulse, ForceMode2D.Impulse);
+
+        yield return new WaitForSeconds(climbDelay);
+
+        ragdollRb.AddForce(Vector2.right * direction * climbForwardImpulse, ForceMode2D.Impulse);
     }
     public void OnActivateArms(InputAction.CallbackContext context)
     {
